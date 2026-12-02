@@ -4,7 +4,7 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - python=3.8
+  - python>=3.10
   - importlib_metadata
   - six
   - genomedata
@@ -17,3 +17,5 @@ dependencies:
   - colorbrewer
   - drmaa>=0.4a3
   - ucsc-bedtobigbed
+  - git
+  - sphinx-rtd-theme
