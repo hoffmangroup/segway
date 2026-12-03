@@ -92,7 +92,7 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
     include_file = runner.gmtk_include_filename_relative
     card_seg = runner.num_segs
     preamble = make_preamble(include_file=include_file,
-                                    card_seg=card_seg)
+                             card_seg=card_seg)
 
     # Initialize InputMaster option
     input_master = InputMaster(preamble=preamble)
@@ -113,10 +113,15 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
     # Decision Tree describing segCountDown from current segTransition,
     # current ruler, current segment, and previous segCountDown
     map_segTransition_ruler_seg_segCountDown_segCountDown_tree = \
-        make_segCountDown_tree_spec(runner,
-                                    "map_segTransition_ruler_seg_segCountDown_segCountDown.dt.tmpl")
-    input_master.dt["map_segTransition_ruler_seg_segCountDown_segCountDown"] = \
-        DecisionTree(map_segTransition_ruler_seg_segCountDown_segCountDown_tree)
+        make_segCountDown_tree_spec(
+            runner,
+            "map_segTransition_ruler_seg_segCountDown_segCountDown.dt.tmpl"
+        )
+    input_master.dt[
+        "map_segTransition_ruler_seg_segCountDown_segCountDown"
+    ] = DecisionTree(
+        map_segTransition_ruler_seg_segCountDown_segCountDown_tree
+    )
 
     # XXXopt: good candidate for a linear combination C deterministic mapper
     map_seg_subseg_obs_tree = data_string("map_seg_subseg_obs.dt.txt")
@@ -126,7 +131,9 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
     if runner.supervision_type == SUPERVISION_SEMISUPERVISED:
         # Decision Tree used set segment under supervision
         map_supervisionLabel_seg_alwaysTrue = \
-            data_string("map_supervisionLabel_seg_alwaysTrue_semisupervised.dt.txt")
+            data_string(
+                "map_supervisionLabel_seg_alwaysTrue_semisupervised.dt.txt"
+            )
         input_master.dt["map_supervisionLabel_seg_alwaysTrue"] = \
             DecisionTree(map_supervisionLabel_seg_alwaysTrue)
     else:
@@ -180,10 +187,13 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
     # map_segTransition_ruler_seg_segCountDown_segCountDown Decision Tree to
     # describe segCountDown from current segTransition, current ruler, current
     # segment, and previous segCountDown
-    input_master.deterministic_cpt["segTransition_ruler_seg_segCountDown_segCountDown"] = \
+    input_master.deterministic_cpt[
+        "segTransition_ruler_seg_segCountDown_segCountDown"
+    ] = \
         DeterministicCPT((CARD_SEGTRANSITION, CARD_RULER, card_seg,
                           card_segCountDown), card_segCountDown,
-                         "map_segTransition_ruler_seg_segCountDown_segCountDown")
+                         "map_segTransition_ruler_seg_segCountDown_"
+                         "segCountDown")
     # DeterministicCPT which sets a segment from the previous segment value
     input_master.deterministic_cpt["seg_seg_copy"] = \
         DeterministicCPT((card_seg, ), card_seg,
@@ -249,7 +259,10 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
                 seg_name = f"seg{seg_index}"
                 for subseg_index in range(card_subseg):
                     subseg_name = f"subseg{subseg_index}"
-                    for track_index, track_group in enumerate(runner.track_groups):
+                    for (
+                         track_index,
+                         track_group
+                    ) in enumerate(runner.track_groups):
                         track_name = track_group[0].name
 
                         if runner.num_mix_components == 1:
@@ -258,7 +271,8 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
                             component_suffix = f"_component{component}"
 
                         # Mean (MEAN_IN_FILE)
-                        mean_name = f"mean_{seg_name}_{subseg_name}_{track_name}{component_suffix}"
+                        mean_name = f"mean_{seg_name}_{subseg_name}_" \
+                                    f"{track_name}{component_suffix}"
                         input_master.mean[mean_name] = \
                             mean_data[seg_index, subseg_index, track_index]
 
@@ -273,21 +287,25 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
                                     covar_data[seg_index, subseg_index,
                                                track_index]
                         else:  # Otherwise, write for every seg and subseg
-                            covar_name = f"covar_{seg_name}_{subseg_name}_{track_name}{component_suffix}"
+                            covar_name = f"covar_{seg_name}_{subseg_name}_" \
+                                         f"{track_name}{component_suffix}"
                             input_master.covar[covar_name] = \
                                 covar_data[seg_index, subseg_index,
                                            track_index]
 
                         # Diag Gaussian MC with mean and covar name
                         # (MC_IN_FILE)
-                        mc_name = f"mc_{distribution}_{seg_name}_{subseg_name}_{track_name}{component_suffix}"
+                        mc_name = f"mc_{distribution}_{seg_name}_" \
+                                  f"{subseg_name}_{track_name}" \
+                                  f"{component_suffix}"
                         if USE_MFSDG:  # Add weights to end of Gaussian
                             input_master.mc[mc_name] = \
                                 MissingFeatureDiagGaussianMC(mean=mean_name,
                                                              covar=covar_name)
                         else:
                             input_master.mc[mc_name] = \
-                                DiagGaussianMC(mean=mean_name, covar=covar_name)
+                                DiagGaussianMC(mean=mean_name,
+                                               covar=covar_name)
 
     else:
         raise ValueError("distribution %s not supported" % distribution)
@@ -309,7 +327,8 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
                     dpmf_name = f"dpmf_{seg_name}_{subseg_name}_{track_name}"
                     dpmf_obj = \
                         DPMF.uniform_from_shape(runner.num_mix_components)
-                    dpmf_obj.set_dirichlet_pseudocount(GAUSSIAN_MIXTURE_WEIGHTS_PSEUDOCOUNT)
+                    dpmf_obj.set_dirichlet_pseudocount(
+                        GAUSSIAN_MIXTURE_WEIGHTS_PSEUDOCOUNT)
                     input_master.dpmf[dpmf_name] = dpmf_obj
 
     # Mixtures (MX_IN_FILE)
@@ -334,14 +353,15 @@ def save_input_master(runner, input_master_filename, params_dirpath=None,
                         component_suffix = ""
                     else:
                         component_suffix = f"_component{component}"
-                    mx_component_name = f"mc_{distribution}_{seg_name}_{subseg_name}_{track_name}{component_suffix}"
+                    mx_component_name = f"mc_{distribution}_{seg_name}_" \
+                                        f"{subseg_name}_{track_name}" \
+                                        f"{component_suffix}"
                     mx_components.append(mx_component_name)
 
                 input_master.mx[mx_name] = MX(dpmf_name, mx_components)
 
     # Mixture collection ends the block conditional on INPUT_PARAMS_FILENAME
-    input_master.mx.line_after = \
-"""
+    input_master.mx.line_after = """ \
 #else
 
 DENSE_CPT_IN_FILE INPUT_PARAMS_FILENAME ascii

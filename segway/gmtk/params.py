@@ -4,8 +4,7 @@ from typing import get_args, List, Optional, Union
 
 from numpy import array, asarray, empty, ndarray, squeeze
 
-DEFAULT_PREAMBLE = \
-"""
+DEFAULT_PREAMBLE = """\
 #define COMPONENT_TYPE_DIAG_GAUSSIAN 0
 #define COMPONENT_TYPE_MISSING_FEATURE_SCALED_DIAG_GAUSSIAN 5
 """
@@ -322,7 +321,8 @@ class VirtualEvidence:
         input.master section.
         """
 
-        return f"1 {self.num_segs} 2 {self.ve_list_filename} nfs:{self.num_segs} nis:0 fmt:ascii END"
+        return f"1 {self.num_segs} 2 {self.ve_list_filename} " \
+               f"nfs:{self.num_segs} nis:0 fmt:ascii END"
 
 
 # These types must be defined before they are referenced, so these constants
