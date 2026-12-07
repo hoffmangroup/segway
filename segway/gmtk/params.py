@@ -596,13 +596,6 @@ class DecisionTree(GenericString):
     """
     kind = OBJ_KIND_DT
 
-    def __init__(self, tree: str):
-        """
-        Initialize a DecisionTree object.
-        :param tree: String representation of the tree
-        """
-        super().__init__(tree)
-
 
 class Section(dict):
     """
